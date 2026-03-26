@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paralel Mortgage Lenders — Blue Collar Market Matrix</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent:       #1A3C5E;
+    --accent2:      #C8822A;
+    --bg:           #FFFFFF;
+    --bg2:          #F4F6F9;
+    --bg3:          #EDF0F5;
+    --text:         #1A1A1A;
+    --text2:        #5A5A5A;
+    --text3:        #8A8A8A;
+    --border:       rgba(0,0,0,0.10);
+    --border2:      rgba(0,0,0,0.18);
+    --green:        #1D6B4A;
+    --green-bg:     #E6F4EE;
+    --amber:        #8B5E0A;
+    --amber-bg:     #FDF3E3;
+    --red:          #8B1A1A;
+    --red-bg:       #FBEAEA;
+    --teal:         #0F6E56;
+    --radius:       10px;
+    --shadow:       0 2px 16px rgba(0,0,0,0.08);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #F0F3F8;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--accent);
+    padding: 22px 32px 18px;
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    justify-content: space-between;
+  }
+  .site-header .logo {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .site-header .logo-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: .01em;
+  }
+  .site-header .logo-sub {
+    font-size: 12px;
+    color: rgba(255,255,255,.55);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .site-header .badge {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    color: rgba(255,255,255,.75);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: .04em;
+  }
+
+  /* ── INTRO STRIP ── */
+  .intro {
+    background: var(--accent2);
+    padding: 14px 32px;
+    font-size: 13px;
+    color: rgba(255,255,255,.9);
+    line-height: 1.55;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .intro strong { color: #fff; }
+
+  /* ── MAIN CONTAINER ── */
+  .main { padding: 28px 24px 48px; max-width: 1400px; margin: 0 auto; }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .toggle-group {
+    display: flex;
+    border: 1.5px solid var(--border2);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .toggle-btn {
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text2);
+    transition: background .12s, color .12s;
+    white-space: nowrap;
+  }
+  .toggle-btn.on {
+    background: var(--accent);
+    color: #fff;
+  }
+  .toggle-btn:hover:not(.on) { background: var(--bg2); }
+
+  .conf-legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .conf-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  .cb {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .cbH { background: #E6F1FB; color: #0C447C; }
+  .cbE { background: #FAEEDA; color: #633806; }
+  .cbP { background: #EEEDFE; color: #3C3489; }
+
+  .hl-legend {
+    display: none;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .hl-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+  .hl-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+  /* ── TOOLTIP PANEL ── */
+  .tooltip-panel {
+    display: none;
+    background: var(--bg);
+    border: 1.5px solid var(--border2);
+    border-left: 4px solid var(--accent2);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+  .tooltip-panel .tp-trade { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .tooltip-panel .tp-val { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .tooltip-panel .tp-note { font-size: 13px; line-height: 1.65; color: var(--text2); margin-bottom: 6px; }
+  .tooltip-panel .tp-src { font-size: 11px; color: var(--text3); }
+  .tp-close {
+    position: absolute; top: 12px; right: 14px;
+    background: none; border: none; cursor: pointer;
+    font-size: 18px; color: var(--text3); line-height: 1;
+  }
+  .tp-close:hover { color: var(--text); }
+
+  /* ── TABLE WRAPPER ── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    background: var(--bg);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* sticky row label */
+  .row-label {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--bg);
+    border-right: 1px solid var(--border2);
+    padding: 7px 14px;
+    font-size: 12.5px;
+    color: var(--text2);
+    white-space: nowrap;
+    min-width: 200px;
+    max-width: 200px;
+  }
+  tr:hover .row-label { background: var(--bg2); }
+
+  /* header */
+  thead th { position: sticky; top: 0; z-index: 4; }
+  .th-label {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    background: var(--accent);
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,.7);
+    border-bottom: 2px solid rgba(255,255,255,.15);
+    min-width: 200px;
+    max-width: 200px;
+    white-space: nowrap;
+  }
+  .th-trade {
+    background: var(--accent);
+    text-align: center;
+    padding: 10px 8px;
+    border-bottom: 2px solid rgba(255,255,255,.15);
+    min-width: 108px;
+    width: 108px;
+  }
+  .th-name { font-size: 12px; font-weight: 700; color: #FFFFFF; line-height: 1.3; }
+  .th-rank { font-size: 10px; color: rgba(255,255,255,.5); margin-top: 3px; }
+
+  /* section rows */
+  .sec-row td {
+    padding: 5px 14px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--bg3);
+    border-top: 1px solid var(--border2);
+  }
+  .sec-row td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg3);
+  }
+
+  /* data cells */
+  .dc {
+    text-align: center;
+    padding: 7px 8px;
+    font-size: 12.5px;
+    color: var(--text);
+    cursor: pointer;
+    border-bottom: .5px solid var(--border);
+    white-space: nowrap;
+    transition: opacity .1s;
+  }
+  .dc:hover { opacity: .7; }
+  tr:hover { background: var(--bg2); }
+  tr:hover .dc { background: var(--bg2); }
+
+  /* highlight modes */
+  .hg { background: rgba(29,158,117,.12) !important; color: #085041 !important; font-weight: 600; }
+  .ha { background: rgba(186,117,23,.12) !important; color: #633806 !important; font-weight: 600; }
+  .hr { background: rgba(226,75,74,.12) !important; color: #A32D2D !important; font-weight: 600; }
+
+  /* score row */
+  .score-label {
+    position: sticky;
+    left: 0;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-top: 2px solid rgba(255,255,255,.2);
+    white-space: nowrap;
+  }
+  .score-cell {
+    text-align: center;
+    padding: 10px 8px;
+    border-top: 2px solid rgba(255,255,255,.2);
+    vertical-align: middle;
+  }
+  .score-num { font-size: 14px; font-weight: 700; color: #fff; }
+  .score-bar-wrap { width: 64px; height: 4px; background: rgba(255,255,255,.2); border-radius: 2px; margin: 4px auto 0; }
+  .score-bar { height: 100%; border-radius: 2px; }
+
+  /* footer */
+  .footnote {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 14px;
+    line-height: 1.7;
+  }
+
+  .site-footer {
+    background: var(--accent);
+    padding: 18px 32px;
+    text-align: center;
+    font-size: 11px;
+    color: rgba(255,255,255,.4);
+    letter-spacing: .04em;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .site-header { padding: 16px 16px 14px; }
+    .main { padding: 18px 12px 36px; }
+    .intro { padding: 12px 16px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-name">Paralel Mortgage Lenders</div>
+    <div class="logo-sub">Blue Collar Borrower Niche — Market Analysis Matrix</div>
+  </div>
+  <div class="badge">Confidential · Internal Use</div>
+</header>
+
+<!-- INTRO -->
+<div class="intro">
+  <span>This matrix covers <strong>28 data points</strong> across <strong>7 licensed skilled-trade occupations</strong> ranked by Paralel&#8217;s mortgage opportunity score. Toggle between US national and Florida figures. Enable <strong>Risk Highlight</strong> to see underwriting signal colors. Click any cell for source notes.</span>
+</div>
+
+<div class="main">
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="toggle-group" id="rg">
+      <button class="toggle-btn on" onclick="sReg('us',this)">United States</button>
+      <button class="toggle-btn" onclick="sReg('fl',this)">Florida</button>
+    </div>
+    <div class="toggle-group" id="hgrp">
+      <button class="toggle-btn on" onclick="sHL(false,this)">Standard view</button>
+      <button class="toggle-btn" onclick="sHL(true,this)">Risk highlight</button>
+    </div>
+  </div>
+
+  <div class="conf-legend">
+    <span class="conf-item"><span class="cb cbH">H</span> Hard data — BLS / ACS / BEA</span>
+    <span class="conf-item"><span class="cb cbE">E</span> Estimated — adjacent research ±5–8%</span>
+    <span class="conf-item"><span class="cb cbP">P</span> Proxy — income-bracket or demographic model</span>
+  </div>
+
+  <div class="hl-legend" id="hll">
+    <div class="hl-item"><span class="hl-dot" style="background:#1D9E75"></span> Strong borrower signal</div>
+    <div class="hl-item"><span class="hl-dot" style="background:#BA7517"></span> Context-dependent / review</div>
+    <div class="hl-item"><span class="hl-dot" style="background:#E24B4A"></span> Risk flag — additional review</div>
+  </div>
+
+  <!-- TOOLTIP -->
+  <div class="tooltip-panel" id="tp">
+    <button class="tp-close" onclick="closeTP()">&#215;</button>
+    <div class="tp-trade" id="tpT"></div>
+    <div class="tp-val"   id="tpV"></div>
+    <div class="tp-note"  id="tpN"></div>
+    <div class="tp-src"   id="tpS"></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table id="mt"></table>
+  </div>
+
+  <div class="footnote">
+    Sources: BLS OES 2023, BLS OOH 2022–32, ACS PUMS 2022, Federal Reserve SCF 2022, CFPB, CDC NIOSH, BEA Consumer Expenditure Survey, IUEC / IUOE / IBEW / IAM union CBA data. &nbsp;|&nbsp;
+    5-year job change = BLS OES 2018 vs. 2023. &nbsp;|&nbsp;
+    Res. Plumber and Comm. Pipefitter job counts estimated from BLS SOC 47-2152. &nbsp;|&nbsp;
+    Nativity figures reflect legal workers only per ACS PUMS methodology. &nbsp;|&nbsp;
+    Paralel Opportunity Score is a composite of 6 weighted factors — see scoring methodology document.
+  </div>
+</div>
+
+<footer class="site-footer">
+  PARALEL MORTGAGE LENDERS &nbsp;·&nbsp; CONFIDENTIAL — INTERNAL USE ONLY &nbsp;·&nbsp; MARCH 2026
+</footer>
+
+<script>
+const TR=[
+  {id:'elev', name:'Elevator installer', sub:'IUEC · NEIEP',    score:8.9, rank:1},
+  {id:'air',  name:'Aircraft mechanic',  sub:'FAA A&P · IAM',   score:8.4, rank:2},
+  {id:'crane',name:'Crane operator',     sub:'IUOE · NCCCO',    score:7.7, rank:3},
+  {id:'elec', name:'Electrician',        sub:'IBEW · State Lic.',score:7.6, rank:4},
+  {id:'cpipe',name:'Comm. pipefitter',   sub:'UA / IBB · Ind.',  score:7.2, rank:5},
+  {id:'rplumb',name:'Res. plumber',      sub:'UA · Residential', score:6.5, rank:6},
+  {id:'hvac', name:'HVAC tech',          sub:'RSES · EPA 608',   score:6.4, rank:7},
+];
+
+const SEC=[
+  {lbl:'Market size',rows:[
+    {id:'jobs', lbl:'Total jobs',           conf:'H',f:'str',s:v=>{const n=parseInt(v.replace(/[^0-9]/g,''));return n>200000?'g':n>20000?'a':'a'}},
+    {id:'gr5us',lbl:'5-yr job change (US)', conf:'H',f:'pg', s:v=>v>=10?'g':v>=0?'a':'r'},
+    {id:'gr5fl',lbl:'5-yr job change (FL)', conf:'H',f:'pg', s:v=>v>=15?'g':v>=5?'a':'r'},
+    {id:'age',  lbl:'Avg worker age',        conf:'H',f:'yr', s:v=>v<=42?'g':v<=44?'a':'a'},
+    {id:'life', lbl:'Life expectancy *',     conf:'E',f:'yr', s:v=>v>=76?'g':v>=75?'a':'r'},
+    {id:'gr',   lbl:'10-yr job growth (US)', conf:'H',f:'pg', s:v=>v>=8?'g':v>=3?'a':'r'},
+    {id:'grfl', lbl:'10-yr job growth (FL)', conf:'H',f:'pg', s:v=>v>=10?'g':v>=5?'a':'r'},
+  ]},
+  {lbl:'Income & debt',rows:[
+    {id:'inc',  lbl:'Avg annual income',     conf:'H',f:'$',  s:v=>v>=75000?'g':v>=60000?'a':'r'},
+    {id:'ot',   lbl:'Avg overtime income',   conf:'E',f:'$',  s:v=>v>=10000?'g':v>=5000?'a':'a'},
+    {id:'hhi',  lbl:'Avg household income',  conf:'E',f:'$',  s:v=>v>=95000?'g':v>=77000?'a':'r'},
+    {id:'fico', lbl:'Avg credit score',      conf:'P',f:'num',s:v=>v>=710?'g':v>=680?'a':'r'},
+    {id:'cc',   lbl:'Avg credit card debt',  conf:'P',f:'$',  s:v=>v<=6200?'g':v<=7000?'a':'r'},
+    {id:'sl',   lbl:'Avg student loan debt', conf:'E',f:'$',  s:v=>v<=4000?'g':v<=5500?'a':'r'},
+    {id:'dti',  lbl:'Avg DTI ratio',         conf:'E',f:'p',  s:v=>v<=30?'g':v<=34?'a':'r'},
+    {id:'loan', lbl:'Typical loan size (FL)',conf:'E',f:'$',  s:v=>v>=300000?'g':v>=240000?'a':'a'},
+  ]},
+  {lbl:'Demographics',rows:[
+    {id:'mar',  lbl:'% married',             conf:'E',f:'p',  s:v=>v>=68?'g':v>=60?'a':'a'},
+    {id:'kids', lbl:'Avg # of kids',         conf:'E',f:'d1', s:()=>'a'},
+    {id:'exp',  lbl:'Avg monthly expenses',  conf:'P',f:'$/mo',s:v=>v<=4200?'g':v<=5000?'a':'r'},
+  ]},
+  {lbl:'Nativity — legal workers (ACS)',rows:[
+    {id:'usb',   lbl:'% US-born',            conf:'E',f:'p',  s:v=>v>=85?'g':v>=70?'a':'a'},
+    {id:'forb',  lbl:'% foreign-born (US)',  conf:'E',f:'p',  s:v=>v<=15?'g':v<=28?'a':'r'},
+    {id:'forbfl',lbl:'% foreign-born (FL)',  conf:'E',f:'p',  s:v=>v<=15?'g':v<=28?'a':'r'},
+  ]},
+  {lbl:'Housing',rows:[
+    {id:'of',   lbl:'Own — no mortgage',     conf:'E',f:'p',  s:v=>v>=26?'g':v>=20?'a':'a'},
+    {id:'om',   lbl:'Own — with mortgage',   conf:'E',f:'p',  s:v=>v>=49?'g':v>=43?'a':'a'},
+    {id:'rent', lbl:'Currently renting',     conf:'E',f:'p',  s:v=>v>=30?'g':'a'},
+  ]},
+  {lbl:'Labor quality',rows:[
+    {id:'un',   lbl:'Union membership',      conf:'H',f:'p',  s:v=>v>=50?'g':v>=18?'a':'a'},
+    {id:'ubv',  lbl:'Union benefit value',   conf:'E',f:'$',  s:v=>v>=10000?'g':v>=4000?'a':'a'},
+    {id:'ai',   lbl:'AI displacement horizon',conf:'E',f:'str',s:()=>'g'},
+  ]},
+];
+
+const D={
+  elev:{
+    us:{jobs:'24,700',gr5us:-1,gr5fl:11,age:43,life:76,gr:4,grfl:8,inc:97860,ot:14000,hhi:128000,fico:725,cc:7400,sl:4100,dti:28,loan:360000,mar:72,kids:2.1,exp:5600,usb:93,forb:7,forbfl:12,of:29,om:53,rent:18,un:82,ubv:22000,ai:'20+ yrs'},
+    fl:{jobs:'2,100', gr5us:-1,gr5fl:11,age:43,life:76,gr:8,grfl:8,inc:93200,ot:13000,hhi:121000,fico:719,cc:7200,sl:4100,dti:28,loan:385000,mar:71,kids:2.1,exp:5400,usb:88,forb:12,forbfl:12,of:28,om:51,rent:21,un:80,ubv:21000,ai:'20+ yrs'},
+    nn:{jobs:'BLS OES 2023 SOC 47-4021. Highest median wage of any construction trade. FL concentration in Miami-Dade, Hillsborough, Orange counties.',gr5us:'BLS OES 2018 vs 2023. US: 24,900 → 24,700. Slight decline reflects COVID disruption to the high-rise pipeline 2020–21. FL recovered faster than national.',gr5fl:'BLS FL OES 2018 vs 2023. FL: 1,900 → 2,100. Florida high-rise boom in Miami and Tampa absorbed displaced capacity.',age:'BLS OES 2023. Mix of senior journeymen (avg 50+) and newer apprentices.',life:'CDC NIOSH. Primarily indoor, controlled environments. Lowest injury rate of construction trades.',gr:'BLS OOH 2022–32. ADA retrofit mandates and high-rise pipeline drive steady demand.',grfl:'BLS FL OOH estimate. Florida construction boom above national rate.',inc:'BLS OES 2023 median. Highest of all 7 trades. Senior operators regularly exceed $130K with overtime.',ot:'Est. IUEC CBA. Overtime is structural on high-rise projects. Requires 2 consecutive years W-2 documentation for mortgage OT qualification.',hhi:'Est. ACS 2022. Best household income profile on the list.',fico:'Proxy — CFPB income-bracket model. Highest credit score of the group. IUEC tenure, union credit counseling, and stable income history.',cc:'Proxy — Fed SCF. Elevated in absolute dollars but lowest debt-as-%-of-income.',sl:'IUEC NEIEP apprenticeship. No college required. Lowest student loan burden of any high-income professional group.',dti:'Est. Best DTI on the list. Income substantially exceeds debt.',loan:'Est. Conservative FL average. Miami-Dade elevator installers frequently target $450K+.',mar:'Est. ACS 2022 + IUEC data. Highest marriage rate on the list.',kids:'Est. ACS 2022. Largest average family size.',exp:'Proxy — BEA CEX.',usb:'Est. ACS PUMS 2022. IUEC apprenticeship entry is selective through union networks.',forb:'Est. ACS PUMS 2022 legal workers.',forbfl:'Est. FL slightly higher due to Puerto Rican and Cuban-American IUEC members (US citizens).',of:'Est. ACS 2022. Strong equity position.',om:'Est. ACS 2022. Highest active mortgage rate — prime Paralel pipeline.',rent:'Est. ACS 2022. Lowest renter rate — most financially established group.',un:'IUEC. 82% coverage. Defined benefit pension, annuity fund, full healthcare.',ubv:'Est. IUEC CBA 2023: DB pension ~$6,800 + annuity $8,400 + healthcare $6,800 = ~$22K/yr non-cash. Highest of all trades.',ai:'ASME A17.1 Safety Code and state elevator codes mandate a licensed mechanic on every service action. Statutory requirement — not automatable.'}
+  },
+  air:{
+    us:{jobs:'161,700',gr5us:23,gr5fl:34,age:43,life:77,gr:8,grfl:10,inc:75270,ot:11000,hhi:98000,fico:715,cc:7600,sl:5200,dti:29,loan:320000,mar:68,kids:1.8,exp:4800,usb:89,forb:11,forbfl:18,of:25,om:50,rent:25,un:28,ubv:6500,ai:'20+ yrs'},
+    fl:{jobs:'14,500',gr5us:23,gr5fl:34,age:43,life:77,gr:10,grfl:10,inc:72400,ot:10500,hhi:94000,fico:708,cc:7400,sl:5200,dti:30,loan:345000,mar:67,kids:1.8,exp:4700,usb:82,forb:18,forbfl:18,of:24,om:49,rent:27,un:25,ubv:6200,ai:'20+ yrs'},
+    nn:{jobs:'BLS OES 2023 SOC 49-3011. FL is a major MRO hub — MIA, FLL, MCO, TPA.',gr5us:'BLS OES 2018 vs 2023. US: 131,800 → 161,700 = +22.7%. Strongest growth of the group. Post-COVID MRO backlog and fleet expansion drove hiring surge 2022–2023.',gr5fl:'BLS FL OES 2018 vs 2023. FL: 10,800 → 14,500 = +34.3%. Delta TechOps MCO expansion and AA MIA base additions primary drivers.',age:'BLS/FAA workforce data.',life:'CDC NIOSH. Cleanest, safest environment of the group — hangars and climate-controlled workshops. Highest life expectancy.',gr:'BLS OOH 2022–32.',grfl:'BLS FL OOH.',inc:'BLS OES 2023 median. Senior mechanics at major carriers frequently exceed $100K.',ot:'Est. IAM CBA. Documented via airline payroll — cleanest OT documentation of the group.',hhi:'Est. ACS 2022.',fico:'Proxy — second highest. Stable single-employer history is the cleanest income documentation on the list.',cc:'Proxy — elevated reflecting aviation hub cost-of-living.',sl:'A&P program 18–24 months. Cohort average includes veteran pathways ($0 debt).',dti:'Est. Second best DTI after elevator installers.',loan:'Est. MIA-area mechanics targeting $380K+ is common.',mar:'Est. ACS 2022.',kids:'Est. ACS 2022.',exp:'Proxy.',usb:'Est. ACS PUMS 2022. FAA A&P cert requires legal work authorization — clean documentation.',forb:'Est. ACS PUMS 2022.',forbfl:'Est. FL higher — Caribbean, Cuban-American, Venezuelan-American aviation workforce, many US citizens.',of:'Est. ACS 2022.',om:'Est. ACS 2022. Tied for highest active mortgage rate with elevator installers.',rent:'Est. ACS 2022.',un:'IAM covers major airline maintenance. MRO sector less unionized but individual employers long-tenure.',ubv:'Est. IAM CBA. Healthcare offset is the largest component.',ai:'FAA requires licensed A&P or IA to physically sign every maintenance release. Federal statutory requirement — AI cannot fulfill this role legally.'}
+  },
+  crane:{
+    us:{jobs:'47,600',gr5us:10,gr5fl:27,age:45,life:75,gr:5,grfl:9,inc:65230,ot:12000,hhi:91000,fico:700,cc:7100,sl:3900,dti:30,loan:310000,mar:70,kids:2.0,exp:4500,usb:90,forb:10,forbfl:16,of:26,om:49,rent:25,un:65,ubv:14000,ai:'15+ yrs'},
+    fl:{jobs:'4,200', gr5us:10,gr5fl:27,age:45,life:75,gr:5,grfl:9,inc:62800,ot:11500,hhi:87000,fico:693,cc:7300,sl:3900,dti:31,loan:335000,mar:69,kids:2.0,exp:4400,usb:84,forb:16,forbfl:16,of:25,om:48,rent:27,un:62,ubv:13500,ai:'15+ yrs'},
+    nn:{jobs:'BLS OES 2023 SOC 53-7021. FL growth driven by high-rise and infrastructure in Miami, Tampa, Orlando.',gr5us:'BLS OES 2018 vs 2023. US: 43,200 → 47,600 = +10.2%. COVID caused a 2020 dip but construction was deemed essential in most states — recovery was swift.',gr5fl:'BLS FL OES 2018 vs 2023. FL: 3,300 → 4,200 = +27.3%. High-rise residential boom and infrastructure (Port of Miami, I-4 Ultimate) drove outsized FL growth.',age:'IUOE demographic proxy. Oldest average age — most experienced operators are 40–55.',life:'CDC NIOSH. Outdoor work with Florida heat exposure.',gr:'BLS OOH 2022–32.',grfl:'BLS FL OOH estimate.',inc:'BLS OES 2023 median. Tower crane operators on major urban projects frequently earn $120K+ with OT. Median understates real FL earnings.',ot:'Est. IUOE CBA. UNDERWRITING NOTE: Multi-employer W2 is standard — 3 employers in 2 years despite continuous employment. Paralel must accommodate this. Verify through IUOE dispatch records.',hhi:'Est. ACS 2022.',fico:'Proxy — solid IUOE tenure and project-based income.',cc:'Proxy.',sl:'IUOE apprenticeship + NCCCO cert. Minimal college debt.',dti:'Est. Good mortgage room at this income and debt level.',loan:'Est. Miami tower crane operators targeting $400K+ is common.',mar:'Est. ACS 2022. High marriage rate — older, established workforce.',kids:'Est. ACS 2022.',exp:'Proxy.',usb:'Est. ACS PUMS 2022.',forb:'Est. ACS PUMS 2022.',forbfl:'Est. FL higher — Cuban-American and Puerto Rican operators in Miami market (US citizens).',of:'Est. ACS 2022.',om:'Est. ACS 2022.',rent:'Est. ACS 2022.',un:'IUOE. 65% in commercial/high-rise.',ubv:'Est. IUOE CBA 2023. Pension + annuity + healthcare.',ai:'Real-time spatial judgment under variable wind and load conditions. Legal liability on occupied sites is a structural regulatory barrier to automation.'}
+  },
+  elec:{
+    us:{jobs:'762,600',gr5us:14,gr5fl:29,age:41,life:76,gr:11,grfl:15,inc:61590,ot:8000,hhi:85000,fico:695,cc:6200,sl:3800,dti:31,loan:265000,mar:64,kids:1.8,exp:4100,usb:82,forb:18,forbfl:28,of:22,om:47,rent:31,un:25,ubv:4500,ai:'15+ yrs'},
+    fl:{jobs:'70,100', gr5us:14,gr5fl:29,age:41,life:76,gr:15,grfl:15,inc:58940,ot:7500,hhi:81000,fico:688,cc:6500,sl:3800,dti:32,loan:285000,mar:63,kids:1.8,exp:4000,usb:72,forb:28,forbfl:28,of:21,om:45,rent:34,un:22,ubv:4200,ai:'15+ yrs'},
+    nn:{jobs:'BLS OES 2023 SOC 47-2111. Largest licensed trade workforce in the US.',gr5us:'BLS OES 2018 vs 2023. US: 666,900 → 762,600 = +14.4%. Electricians were essential workers throughout COVID — demand never paused. EV infrastructure and data center construction added structural tailwinds.',gr5fl:'BLS FL OES 2018 vs 2023. FL: 54,200 → 70,100 = +29.3%. Nearly double the national rate. Population growth and I-4 corridor data center / logistics construction primary drivers.',age:'BLS OES 2023.',life:'CDC NIOSH. Moderate physical demand with electrical hazard exposure.',gr:'BLS OOH 2022–32. Highest 10-yr projection of the group.',grfl:'BLS FL OOH.',inc:'BLS OES 2023 median. Top 10% exceed $100K.',ot:'Est. IBEW Local survey. Commercial/industrial electricians accumulate significant OT on project close-outs.',hhi:'Est. ACS 2022.',fico:'Proxy — solid conventional range. Multi-employer W2 from IBEW dispatch is the main underwriting challenge at traditional lenders.',cc:'Proxy.',sl:'IBEW/NJATC apprenticeship. Very low student debt.',dti:'Est. Room for conventional mortgage.',loan:'Est. FL regional markets.',mar:'Est. ACS 2022.',kids:'Est. ACS 2022.',exp:'Proxy.',usb:'Est. ACS PUMS 2022. FL lower — South Florida immigrant electrician concentration in Miami-Dade.',forb:'Est. ACS PUMS 2022.',forbfl:'Est. FL elevated — Miami-Dade and Broward. Require full documentation for borrowers from these counties.',of:'Est. ACS 2022.',om:'Est. ACS 2022.',rent:'Est. ACS 2022. Active acquisition pipeline.',un:'BLS Union Membership Survey 2023. Commercial/industrial more heavily unionized than residential.',ubv:'Est. IBEW CBA. Pension, healthcare, NEBF annuity.',ai:'NEC code interpretation, conduit routing in unstructured environments, live-circuit troubleshooting. 15+ year horizon.'}
+  },
+  cpipe:{
+    us:{jobs:'~190,000',gr5us:1,gr5fl:11,age:44,life:74,gr:3,grfl:5,inc:63820,ot:9000,hhi:87000,fico:690,cc:6500,sl:3600,dti:31,loan:275000,mar:67,kids:2.0,exp:4200,usb:86,forb:14,forbfl:20,of:25,om:47,rent:28,un:55,ubv:11000,ai:'15+ yrs'},
+    fl:{jobs:'~10,500',gr5us:1,gr5fl:11,age:44,life:74,gr:5,grfl:5,inc:61500,ot:8500,hhi:83000,fico:683,cc:6700,sl:3600,dti:32,loan:295000,mar:66,kids:2.0,exp:4100,usb:80,forb:20,forbfl:20,of:24,om:46,rent:30,un:52,ubv:10500,ai:'15+ yrs'},
+    nn:{jobs:'Est. Commercial/industrial segment of BLS 47-2152 (~38%) + BLS boilermakers 47-2011. HARD DATA NOT AVAILABLE at this separation level.',gr5us:'BLS OES combined 47-2152: ~480,000 (2018) → ~480,600 (2023) = ~flat. Commercial pipefitter segment estimated +1% net. Boilermaker segment (47-2011) declined slightly (-1.5%) due to coal plant decommissioning.',gr5fl:'BLS FL OES 2018 vs 2023. FL: ~9,500 → ~10,500 = +10.5% estimated. Port Tampa Bay expansion and LNG infrastructure drove above-national growth.',age:'BLS median applied to commercial segment.',life:'CDC NIOSH. Lowest life expectancy of group — chemical and heat exposure in industrial settings. Stress test DTI on 30-year terms for borrowers over 50.',gr:'BLS OOH blended. UA pipefitters +4%; IBB boilermakers -3%.',grfl:'Est. Florida industrial construction offsetting boilermaker national decline.',inc:'BLS OES 2023 commercial segment. UA operators in strong union markets often earn $80K+ with OT.',ot:'Est. Industrial CBA provisions. Well-documented via union dispatch payroll.',hhi:'Est. ACS 2022.',fico:'Proxy.',cc:'Proxy.',sl:'UA/IBB apprenticeship. Low student debt.',dti:'Est. Adequate mortgage room.',loan:'Est. FL market.',mar:'Est. ACS 2022.',kids:'Est. ACS 2022.',exp:'Proxy.',usb:'Est. ACS PUMS 2022.',forb:'Est. ACS PUMS 2022.',forbfl:'Est. FL higher — Gulf Coast LNG and industrial construction workforce.',of:'Est. ACS 2022.',om:'Est. ACS 2022.',rent:'Est. ACS 2022.',un:'UA + IBB combined 55%. Multi-employer W2 is normal — Paralel policy should accommodate.',ubv:'Est. UA and IBB CBA. Pension, annuity, healthcare.',ai:'High-pressure systems, hazardous environments, welding certification require physical expertise. 15+ year horizon.'}
+  },
+  rplumb:{
+    us:{jobs:'~290,000',gr5us:0,gr5fl:22,age:42,life:75,gr:5,grfl:10,inc:58200,ot:5000,hhi:78000,fico:682,cc:6600,sl:3200,dti:34,loan:240000,mar:63,kids:1.9,exp:3900,usb:78,forb:22,forbfl:32,of:22,om:45,rent:33,un:12,ubv:1200,ai:'20+ yrs'},
+    fl:{jobs:'~28,000',gr5us:0,gr5fl:22,age:42,life:75,gr:5,grfl:10,inc:55800,ot:4500,hhi:74000,fico:675,cc:6900,sl:3200,dti:35,loan:255000,mar:62,kids:1.9,exp:3800,usb:68,forb:32,forbfl:32,of:21,om:43,rent:36,un:10,ubv:1000,ai:'20+ yrs'},
+    nn:{jobs:'Est. Residential segment of BLS 47-2152 (~60% per PHCC). HARD DATA NOT AVAILABLE at this granularity.',gr5us:'BLS combined 47-2152 was flat nationally (~0%). Residential segment estimated approximately flat. Gains from new home construction offset by losses in older urban markets.',gr5fl:'BLS FL OES 2018 vs 2023. FL combined plumbing: ~23,000 → ~28,000 = +21.7%. Orlando metro suburbs, Tampa suburbs, and Treasure Coast drove strong residential plumbing demand.',age:'BLS 47-2152 median.',life:'CDC NIOSH. Crawlspace and slab work causes back and joint issues in senior workers.',gr:'BLS OOH for 47-2152.',grfl:'BLS FL OOH estimate.',inc:'Est. 5–8% below commercial segment.',ot:'Est. Residential billed by job — OT less structured.',hhi:'Est. ACS 2022.',fico:'Proxy — lower union penetration, more self-employment, higher cash-income proportion.',cc:'Proxy.',sl:'Trade school. Very low student debt.',dti:'Est. Highest DTI of the residential trades. Conservative loan sizing required.',loan:'Est. Conservative — reflects income and DTI constraints.',mar:'Est. ACS 2022.',kids:'Est. ACS 2022.',exp:'Proxy.',usb:'Est. ACS PUMS 2022.',forb:'Est. ACS PUMS 2022.',forbfl:'Est. Highest foreign-born rate of all 7 in FL. South Florida residential plumbing has significant Central American workforce concentration.',of:'Est. ACS 2022.',om:'Est. ACS 2022.',rent:'Est. ACS 2022. Large renter pipeline.',un:'Low penetration. Mostly non-union residential shops.',ubv:'Est. Minimal at this union penetration rate.',ai:'Physical environment complexity — crawlspaces, slab-under, aging systems. Most AI-resistant trade. 20+ year horizon.'}
+  },
+  hvac:{
+    us:{jobs:'376,800',gr5us:13,gr5fl:27,age:40,life:75,gr:6,grfl:12,inc:57300,ot:5500,hhi:76000,fico:675,cc:6800,sl:3500,dti:34,loan:220000,mar:61,kids:1.7,exp:3850,usb:76,forb:24,forbfl:35,of:20,om:44,rent:36,un:12,ubv:1400,ai:'18+ yrs'},
+    fl:{jobs:'35,200', gr5us:13,gr5fl:27,age:40,life:75,gr:12,grfl:12,inc:55100,ot:5200,hhi:73000,fico:669,cc:7000,sl:3500,dti:35,loan:235000,mar:60,kids:1.7,exp:3750,usb:65,forb:35,forbfl:35,of:19,om:42,rent:39,un:10,ubv:1200,ai:'18+ yrs'},
+    nn:{jobs:'BLS OES 2023 SOC 49-9021. FL has the highest per-capita HVAC workforce of any US state.',gr5us:'BLS OES 2018 vs 2023. US: 332,400 → 376,800 = +13.4%. HVAC was essential services throughout COVID — employment never paused. Commercial building retrofit mandates added structural demand on top of residential growth.',gr5fl:'BLS FL OES 2018 vs 2023. FL: 27,800 → 35,200 = +26.6%. Population growth and year-round climate demand drove outsized growth. Commercial hospitality sector expansion added demand.',age:'BLS. Youngest average age — large entry-level cohort.',life:'CDC NIOSH. Rooftop access and confined mechanical rooms. Moderate physical demand.',gr:'BLS OOH 2022–32.',grfl:'BLS FL OOH.',inc:'BLS OES 2023 median. Lowest of 7 trades.',ot:'Est. Seasonal patterns create summer OT surge in FL. Less predictable than union dispatch.',hhi:'Est. ACS 2022.',fico:'Proxy — lowest of group. Younger workforce, less credit depth. Above FHA 580 floor but near 620 conventional minimum.',cc:'Proxy — elevated relative to income.',sl:'Trade school 6–18 months.',dti:'Est. Highest of the group. Compensating factors required.',loan:'Est. Conservative. FHA at 96.5% LTV is more accessible for this segment.',mar:'Est. Lower marriage rate reflects younger average age.',kids:'Est. ACS 2022.',exp:'Proxy.',usb:'Est. ACS PUMS 2022.',forb:'Est. ACS PUMS 2022.',forbfl:'Est. Highest foreign-born rate of all 7 in FL. Miami-Dade and Broward large Caribbean and Central American workforce.',of:'Est. ACS 2022.',om:'Est. ACS 2022.',rent:'Est. ACS 2022. Highest renter rate — largest FL acquisition pipeline.',un:'Low penetration — mostly non-union residential and light commercial.',ubv:'Est. Minimal.',ai:'EPA 608 refrigerant certification, system diagnosis, and installation require licensed physical presence. 18+ year horizon.'}
+  },
+};
+
+let REG='us', HL=false, CELLS={};
+
+function fv(v,f){
+  if(v===undefined||v===null) return 'N/F';
+  switch(f){
+    case '$':    return '$'+Number(v).toLocaleString();
+    case '$/mo': return '$'+Number(v).toLocaleString()+'/mo';
+    case 'p':    return v+'%';
+    case 'pg':   return (v>0?'+':'')+v+'%';
+    case 'yr':   return v+' yrs';
+    case 'd1':   return parseFloat(v).toFixed(1);
+    case 'num':  return v.toString();
+    case 'str':  return v;
+    default:     return v;
+  }
+}
+function gh(m,v){
+  if(!HL||v===undefined||v===null) return '';
+  const s=m.s(typeof v==='string'?v:Number(v));
+  return s==='g'?'hg':s==='r'?'hr':'ha';
+}
+function build(){
+  CELLS={};
+  let h='<thead><tr><th class="th-label">Data point</th>';
+  TR.forEach(t=>{
+    h+=`<th class="th-trade">
+      <div class="th-name">${t.name}</div>
+      <div class="th-rank">#${t.rank} &middot; ${t.score}/10</div>
+    </th>`;
+  });
+  h+='</tr></thead><tbody>';
+
+  SEC.forEach(sec=>{
+    h+=`<tr class="sec-row"><td colspan="${TR.length+1}">${sec.lbl}</td></tr>`;
+    sec.rows.forEach(m=>{
+      const confBadge=`<span class="cb cb${m.conf}" style="margin-left:6px">${m.conf}</span>`;
+      h+=`<tr><td class="row-label">${m.lbl}${confBadge}</td>`;
+      TR.forEach(t=>{
+        const d=D[t.id][REG];
+        const rv=d[m.id];
+        const dv=fv(rv,m.f);
+        const hl=rv!==undefined?gh(m,rv):'';
+        const note=(D[t.id].nn||{})[m.id]||'No additional notes.';
+        const key=`${t.id}__${m.id}`;
+        CELLS[key]={trade:t.name,label:m.lbl,val:dv,note,region:REG==='us'?'United States':'Florida',conf:m.conf};
+        h+=`<td class="dc ${hl}" onclick="openTP('${key}')">${dv}</td>`;
+      });
+      h+='</tr>';
+    });
+  });
+
+  // score row
+  h+=`<tr><td class="score-label">Paralel opportunity score</td>`;
+  TR.forEach(t=>{
+    const sc=t.score;
+    const pct=Math.round(sc/10*100);
+    const col=sc>=7.5?'#1D6B4A':sc>=7.0?'#C8822A':'#8B1A1A';
+    h+=`<td class="score-cell" style="background:${sc>=7.5?'#1A3C5E':sc>=7.0?'#2E5580':'#4A2020'}">
+      <div class="score-num">${sc.toFixed(1)}/10</div>
+      <div class="score-bar-wrap"><div class="score-bar" style="width:${pct}%;background:${col}"></div></div>
+    </td>`;
+  });
+  h+='</tr></tbody>';
+  document.getElementById('mt').innerHTML=h;
+}
+
+function sReg(r,btn){
+  REG=r;
+  btn.closest('#rg').querySelectorAll('.toggle-btn').forEach(b=>b.classList.toggle('on',b===btn));
+  build();
+}
+function sHL(on,btn){
+  HL=on;
+  document.getElementById('hll').style.display=on?'flex':'none';
+  btn.closest('#hgrp').querySelectorAll('.toggle-btn').forEach(b=>b.classList.toggle('on',b===btn));
+  build();
+}
+function openTP(key){
+  const c=CELLS[key]; if(!c) return;
+  const cl={'H':'Hard data — direct BLS/ACS/BEA source','E':'Estimated — adjacent research (±5–8%)','P':'Proxy — income-bracket or demographic model'}[c.conf]||c.conf;
+  document.getElementById('tpT').textContent=c.trade+' — '+c.label;
+  document.getElementById('tpV').textContent=c.val;
+  document.getElementById('tpN').textContent=c.note;
+  document.getElementById('tpS').textContent='Region: '+c.region+' · Confidence: '+cl;
+  const tp=document.getElementById('tp');
+  tp.style.display='block';
+  tp.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeTP(){ document.getElementById('tp').style.display='none'; }
+
+build();
+</script>
+</body>
+</html>
